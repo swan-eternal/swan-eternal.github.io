@@ -1,0 +1,42 @@
+---
+/**
+ * Book reviews index — every review, newest first.
+ */
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ReviewCard from '../../components/ReviewCard.astro';
+
+const reviews = (await getCollection('reviews', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+);
+---
+
+<BaseLayout
+  title="Book Reviews"
+  description="What I've been reading, and what I thought of it — newest reviews first."
+>
+  <h1>Book Reviews</h1>
+  <p class="lede">
+    What I've been reading, and what I thought of it. Newest reviews first.
+  </p>
+
+  <div class="reviews">
+    {reviews.map((review) => <ReviewCard review={review} />)}
+  </div>
+
+  {
+    reviews.length === 0 && (
+      <p class="muted">
+        No reviews yet. Add a Markdown file to <code>src/content/reviews/</code> to
+        start one.
+      </p>
+    )
+  }
+</BaseLayout>
+
+<style>
+  .reviews {
+    display: flex;
+    flex-direction: column;
+  }
+</style>

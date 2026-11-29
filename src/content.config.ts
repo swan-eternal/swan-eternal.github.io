@@ -3,10 +3,11 @@ import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
 /**
- * Two collections, mirroring the two halves of the site:
+ * Three collections, mirroring the sections of the site:
  *
  *   projects/  -> the "Digital" / "Physical" grids
  *   blog/      -> the "Writing" list
+ *   reviews/   -> the book reviews list (one page per review)
  *
  * Each collection uses the `glob` loader (reads a folder of Markdown files
  * at build time) plus a Zod schema. The schema is the important part: it
@@ -98,4 +99,29 @@ const blog = defineCollection({
     }),
 });
 
-export const collections = { projects, blog };
+const reviews = defineCollection({
+  // One file per book review, same glob+schema pattern as blog/.
+  loader: glob({ base: './src/content/reviews', pattern: '**/*.{md,mdx}' }),
+  schema: ({ image }) =>
+    z.object({
+      // The book's title — the headline of the review page.
+      title: z.string(),
+      // The book's author, shown as "by ..." wherever the review appears.
+      author: z.string(),
+      // One line about the review/book for the list page.
+      description: z.string(),
+      // Date the review was published. The list sorts newest-first by this.
+      pubDate: z.coerce.date(),
+      updatedDate: z.coerce.date().optional(),
+      // Optional 0-5 rating, half points allowed (3.5). Rendered as stars.
+      rating: z.number().min(0).max(5).optional(),
+      // Free-form tags: genre, series, fiction/nonfiction...
+      tags: z.array(z.string()).default([]),
+      // Optional book cover, same relative-reference convention as blog/.
+      cover: image().optional(),
+      // Same draft semantics as blog: hidden from the list, page stays live.
+      draft: z.boolean().default(false),
+    }),
+});
+
+export const collections = { projects, blog, reviews };
